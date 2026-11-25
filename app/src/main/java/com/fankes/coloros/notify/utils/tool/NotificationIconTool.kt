@@ -122,7 +122,7 @@ object NotificationIconTool {
         when {
             // 替换系统图标为 Android 默认
             (packageName == PackageName.SYSTEM_FRAMEWORK || packageName == PackageName.SYSTEMUI) && isGrayscaleIcon.not() ->
-                customPair = Triple(statSysAdbIcon, 0, false)
+                customPair = Triple(statSysAdbIcon.mutate().apply { setTint(Color.WHITE) }, 0, false)
             // 替换自定义通知图标
             ConfigData.isEnableNotifyIconFix -> run {
                 val icon = IconRuleManagerTool.getIcon(packageName)
