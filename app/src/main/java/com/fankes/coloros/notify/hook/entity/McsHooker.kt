@@ -35,7 +35,6 @@ import com.fankes.coloros.notify.utils.tool.SystemUITool
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.YukiHook
 import com.highcapable.yukihookapi.extension.kavaref.hook
-import com.highcapable.yukihookapi.extension.kavaref.lazyClass
 import com.highcapable.yukihookapi.extension.kavaref.lazyClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.runtime.YukiHookRuntime
@@ -59,7 +58,7 @@ import kotlin.time.Duration.Companion.milliseconds
 object McsHooker : YukiBaseHooker() {
 
     /** 系统灰度图标检测类 */
-    private val ContrastColorUtilClass by lazyClass("com.android.internal.util.ContrastColorUtil")
+    private val ContrastColorUtilClass by lazyClassOrNull("com.android.internal.util.ContrastColorUtil")
 
     /** 下载流体云卡片信息类 */
     private val DownloadLiquidCardDisplayInfoClass by lazyClassOrNull("${PackageName.MCS}.liquid.domain.download.cardinfo.DownloadLiquidCardDisplayInfo")

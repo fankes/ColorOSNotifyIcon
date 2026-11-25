@@ -46,6 +46,7 @@ import android.service.notification.StatusBarNotification
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.core.content.getSystemService
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.children
@@ -85,10 +86,10 @@ import com.highcapable.kavaref.condition.type.VagueType
 import com.highcapable.kavaref.extension.VariousClass
 import com.highcapable.kavaref.extension.classOf
 import com.highcapable.kavaref.extension.toClass
+import com.highcapable.kavaref.extension.toClassOrNull
 import com.highcapable.yukihookapi.YukiHook
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.hookAll
-import com.highcapable.yukihookapi.extension.kavaref.lazyClass
 import com.highcapable.yukihookapi.extension.kavaref.lazyClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
@@ -118,28 +119,28 @@ object SystemUIHooker : YukiBaseHooker() {
     private const val LAST_AUTO_UPDATE_DATE = "${BuildConfigWrapper.APPLICATION_ID}.last_auto_update_date"
 
     /** 原生存在的类 */
-    private val ContrastColorUtilClass by lazyClass("com.android.internal.util.ContrastColorUtil")
+    private val ContrastColorUtilClass by lazyClassOrNull("com.android.internal.util.ContrastColorUtil")
 
     /** 原生存在的类 */
-    private val NotificationUtilsClass by lazyClass("${PackageName.SYSTEMUI}.statusbar.notification.NotificationUtils")
+    private val NotificationUtilsClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.notification.NotificationUtils")
 
     /** 原生存在的类 */
-    private val NotificationIconAreaControllerClass by lazyClass("${PackageName.SYSTEMUI}.statusbar.phone.NotificationIconAreaController")
+    private val NotificationIconAreaControllerClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.phone.NotificationIconAreaController")
 
     /** 原生存在的类 */
-    private val NotificationEntryClass by lazyClass("${PackageName.SYSTEMUI}.statusbar.notification.collection.NotificationEntry")
+    private val NotificationEntryClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.notification.collection.NotificationEntry")
 
     /** 原生存在的类 */
-    private val StatusBarIconClass by lazyClass("com.android.internal.statusbar.StatusBarIcon")
+    private val StatusBarIconClass by lazyClassOrNull("com.android.internal.statusbar.StatusBarIcon")
 
     /** 原生存在的类 */
-    private val StatusBarIconViewClass by lazyClass("${PackageName.SYSTEMUI}.statusbar.StatusBarIconView")
+    private val StatusBarIconViewClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.StatusBarIconView")
 
     /** 原生存在的类 */
-    private val IconBuilderClass by lazyClass("${PackageName.SYSTEMUI}.statusbar.notification.icon.IconBuilder")
+    private val IconBuilderClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.notification.icon.IconBuilder")
 
     /** 原生存在的类 */
-    private val IconManagerClass by lazyClass("${PackageName.SYSTEMUI}.statusbar.notification.icon.IconManager")
+    private val IconManagerClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.notification.icon.IconManager")
 
     /** 原生存在的类 */
     private val NotificationBackgroundViewClass by lazyClassOrNull("${PackageName.SYSTEMUI}.statusbar.notification.row.NotificationBackgroundView")
@@ -187,7 +188,7 @@ object SystemUIHooker : YukiBaseHooker() {
     private val OplusNotificationGroupExtImplClass by lazyClassOrNull("com.oplus.systemui.notification.row.oplusgroup.OplusNotificationGroupExtImpl")
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val OplusNotificationIconAreaControllerClass by lazyClass(
+    private val OplusNotificationIconAreaControllerClass by lazyClassOrNull(
         VariousClass(
             "com.oplus.systemui.statusbar.phone.OplusNotificationIconAreaController",
             "com.oplusos.systemui.statusbar.phone.OplusNotificationIconAreaController",
@@ -197,7 +198,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val SystemPromptControllerClass by lazyClass(
+    private val SystemPromptControllerClass by lazyClassOrNull(
         VariousClass(
             "com.oplus.systemui.statusbar.controller.SystemPromptController",
             "com.oplusos.systemui.statusbar.policy.SystemPromptController",
@@ -206,7 +207,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val RoundRectDrawableUtilClass by lazyClass(
+    private val RoundRectDrawableUtilClass by lazyClassOrNull(
         VariousClass(
             "com.oplusos.systemui.notification.util.RoundRectDrawableUtil",
             "com.coloros.systemui.notification.util.RoundRectDrawableUtil"
@@ -214,7 +215,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val RoundRectDrawableUtil_CompanionClass by lazyClass(
+    private val RoundRectDrawableUtil_CompanionClass by lazyClassOrNull(
         VariousClass(
             $$"com.oplusos.systemui.notification.util.RoundRectDrawableUtil$Companion",
             $$"com.coloros.systemui.notification.util.RoundRectDrawableUtil$Companion"
@@ -222,7 +223,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val DndAlertHelperClass by lazyClass(
+    private val DndAlertHelperClass by lazyClassOrNull(
         VariousClass(
             "com.oplus.systemui.statusbar.notification.helper.DndAlertHelper",
             "com.oplusos.systemui.notification.helper.DndAlertHelper",
@@ -231,7 +232,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val OplusPowerNotificationWarningsClass by lazyClass(
+    private val OplusPowerNotificationWarningsClass by lazyClassOrNull(
         VariousClass(
             "com.oplus.systemui.statusbar.notification.power.OplusPowerNotificationWarnings",
             "com.oplusos.systemui.notification.power.OplusPowerNotificationWarnings",
@@ -240,7 +241,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val StatusBarNotificationPresenterClass by lazyClass(
+    private val StatusBarNotificationPresenterClass by lazyClassOrNull(
         VariousClass(
             "${PackageName.SYSTEMUI}.statusbar.phone.StatusBarNotificationPresenter",
             "${PackageName.SYSTEMUI}.statusbar.phone.StatusBar"
@@ -248,7 +249,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val ExpandableNotificationRowClass by lazyClass(
+    private val ExpandableNotificationRowClass by lazyClassOrNull(
         VariousClass(
             "${PackageName.SYSTEMUI}.statusbar.notification.row.ExpandableNotificationRow",
             "${PackageName.SYSTEMUI}.statusbar.ExpandableNotificationRow"
@@ -256,7 +257,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val NotificationViewWrapperClass by lazyClass(
+    private val NotificationViewWrapperClass by lazyClassOrNull(
         VariousClass(
             "${PackageName.SYSTEMUI}.statusbar.notification.row.wrapper.NotificationViewWrapper",
             "${PackageName.SYSTEMUI}.statusbar.notification.NotificationViewWrapper"
@@ -264,7 +265,7 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     /** 根据多个版本存在不同的包名相同的类 */
-    private val NotificationHeaderViewWrapperClass by lazyClass(
+    private val NotificationHeaderViewWrapperClass by lazyClassOrNull(
         VariousClass(
             "${PackageName.SYSTEMUI}.statusbar.notification.row.wrapper.NotificationHeaderViewWrapper",
             "${PackageName.SYSTEMUI}.statusbar.notification.NotificationHeaderViewWrapper"
@@ -318,7 +319,7 @@ object SystemUIHooker : YukiBaseHooker() {
     private val QsMediaDetailPanelClass by lazyClassOrNull("com.oplus.systemui.qs.media.OplusQsMediaDetailPanelDialog")
 
     /** 原生窗口管理器，用于读取当前显示的控制中心媒体面板 */
-    private val WindowManagerGlobalClass by lazyClass("android.view.WindowManagerGlobal")
+    private val WindowManagerGlobalClass by lazyClassOrNull("android.view.WindowManagerGlobal")
 
     /** ColorOS 存在的类 - 流体云插件连接入口 */
     private val SeedlingPluginManagerClass by lazyClassOrNull("com.oplus.systemui.statusbar.seeding.SeedlingPluginManager")
@@ -345,7 +346,7 @@ object SystemUIHooker : YukiBaseHooker() {
     private val OplusCommonInjectorClass by lazyClassOrNull("oplus.android.OplusCommonInjector")
 
     /** 根据多个版本存在不同的方法相同的类 */
-    private val StatusBarIconControllerClass by lazyClass(
+    private val StatusBarIconControllerClass by lazyClassOrNull(
         VariousClass(
             "${PackageName.SYSTEMUI}.statusbar.StatusBarIconView",
             "com.oplus.systemui.statusbar.phone.StatusBarIconControllerExImpl"
@@ -367,22 +368,22 @@ object SystemUIHooker : YukiBaseHooker() {
     )
 
     private val notificationEntrySbnMethod by lazy {
-        NotificationEntryClass.resolve().optional().firstMethodOrNull {
+        NotificationEntryClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "getSbn"
         }
     }
     private val notificationRowEntryMethod by lazy {
-        ExpandableNotificationRowClass.resolve().optional().firstMethodOrNull {
+        ExpandableNotificationRowClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "getEntry"
         }
     }
     private val notificationWrapperRowField by lazy {
-        NotificationViewWrapperClass.resolve().optional().firstFieldOrNull {
+        NotificationViewWrapperClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "mRow"
         }
     }
     private val notificationWrapperIconField by lazy {
-        NotificationHeaderViewWrapperClass.resolve().optional().firstFieldOrNull {
+        NotificationHeaderViewWrapperClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "mIcon"
         }
     }
@@ -390,51 +391,51 @@ object SystemUIHooker : YukiBaseHooker() {
         NotificationConversationTemplateViewWrapperClass?.resolve()?.optional(silent = true)?.firstFieldOrNull { name = "conversationBadgeBg" }
     }
     private val rowChildrenContainerField by lazy {
-        ExpandableNotificationRowClass.resolve().optional().firstFieldOrNull {
+        ExpandableNotificationRowClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "mChildrenContainer"
         }
     }
     private val rowChildrenContainerMethod by lazy {
-        ExpandableNotificationRowClass.resolve().optional(silent = true).firstMethodOrNull {
+        ExpandableNotificationRowClass?.resolve()?.optional(silent = true)?.firstMethodOrNull {
             name = "getChildrenContainer"
             emptyParameters()
         }
     }
     private val rowParentMethod by lazy {
-        ExpandableNotificationRowClass.resolve().optional(silent = true).firstMethodOrNull {
+        ExpandableNotificationRowClass?.resolve()?.optional(silent = true)?.firstMethodOrNull {
             name = "getNotificationParent"
             emptyParameters()
         }
     }
     private val statusIconNotificationField by lazy {
-        StatusBarIconViewClass.resolve().optional().firstFieldOrNull {
+        StatusBarIconViewClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "mNotification"
         }
     }
     private val iconManagerBuilderField by lazy {
-        IconManagerClass.resolve().optional().firstFieldOrNull {
+        IconManagerClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "iconBuilder"
         }
     }
     private val iconBuilderContextField by lazy {
-        IconBuilderClass.resolve().optional().firstFieldOrNull {
+        IconBuilderClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "context"
         }
     }
     private val statusBarIconField by lazy {
-        StatusBarIconClass.resolve().optional().firstFieldOrNull {
+        StatusBarIconClass?.resolve()?.optional()?.firstFieldOrNull {
             name = "icon"
             type = Icon::class
         }
     }
     private val iconManagerUpdateIconsMethod by lazy {
-        IconManagerClass.resolve().optional(silent = true).firstMethodOrNull {
+        IconManagerClass?.resolve()?.optional(silent = true)?.firstMethodOrNull {
             name = "updateIcons"
-            parameters(NotificationEntryClass, Boolean::class)
+            parameters { it.size == 2 && it[0] == NotificationEntryClass && it[1] == classOf<Boolean>() }
         }
     }
     private val iconManagerCollectionField by lazy {
-        IconManagerClass.resolve().optional(silent = true).firstFieldOrNull {
+        IconManagerClass?.resolve()?.optional(silent = true)?.firstFieldOrNull {
             name = "notifCollection"
         }
     }
@@ -546,21 +547,21 @@ object SystemUIHooker : YukiBaseHooker() {
         }
     }
     private val statusIconRadiusField by lazy {
-        StatusBarIconViewClass.resolve().optional(silent = true).firstFieldOrNull { name = "sIconRadiusFraction" }
-            ?: StatusBarIconControllerClass.resolve().optional(silent = true).firstFieldOrNull { name = "sIconRadiusFraction" }
+        StatusBarIconViewClass?.resolve()?.optional(silent = true)?.firstFieldOrNull { name = "sIconRadiusFraction" }
+            ?: StatusBarIconControllerClass?.resolve()?.optional(silent = true)?.firstFieldOrNull { name = "sIconRadiusFraction" }
     }
     private val statusIconSizeField by lazy {
-        StatusBarIconViewClass.resolve().optional(silent = true).firstFieldOrNull { name = "sNotificationRoundIconSize" }
-            ?: StatusBarIconControllerClass.resolve().optional(silent = true).firstFieldOrNull { name = "sNotificationRoundIconSize" }
+        StatusBarIconViewClass?.resolve()?.optional(silent = true)?.firstFieldOrNull { name = "sNotificationRoundIconSize" }
+            ?: StatusBarIconControllerClass?.resolve()?.optional(silent = true)?.firstFieldOrNull { name = "sNotificationRoundIconSize" }
     }
     private val roundIconMethod by lazy {
-        RoundRectDrawableUtil_CompanionClass.resolve().optional(silent = true).firstMethodOrNull {
+        RoundRectDrawableUtil_CompanionClass?.resolve()?.optional(silent = true)?.firstMethodOrNull {
             name = "getRoundRectDrawable"
             parameters(Drawable::class, Float::class, Int::class, Int::class, Context::class)
         }
     }
     private val roundIconCompanionField by lazy {
-        RoundRectDrawableUtilClass.resolve().optional().firstFieldOrNull { name = "Companion" }
+        RoundRectDrawableUtilClass?.resolve()?.optional()?.firstFieldOrNull { name = "Companion" }
     }
 
     /** SystemUI 进程上下文 */
@@ -671,8 +672,8 @@ object SystemUIHooker : YukiBaseHooker() {
             } != null
 
     private val isNotificationPresenter
-        get() = StatusBarNotificationPresenterClass.resolve().optional(silent = true)
-            .firstMethodOrNull {
+        get() = StatusBarNotificationPresenterClass?.resolve()?.optional(silent = true)
+            ?.firstMethodOrNull {
                 name = "updateNotificationsOnDensityOrFontScaleChanged"
                 emptyParameters()
             } != null
@@ -736,19 +737,19 @@ object SystemUIHooker : YukiBaseHooker() {
             refreshEntryIcons()
             return@runInSafe
         }
-        val nfField = statusIconNotificationField
-        val sRadiusField = statusIconRadiusField
-        val sNfSizeField = statusIconSizeField
+        val nfField = statusIconNotificationField ?: return@runInSafe
+        val sRadiusField = statusIconRadiusField ?: return@runInSafe
+        val sNfSizeField = statusIconSizeField ?: return@runInSafe
         val roundUtil = roundIconMethod?.copy().apply {
             if (this == null) YLog.error("Your system not support \"getRoundRectDrawable\"!")
-        }?.of(roundIconCompanionField?.copy()?.get())
+        }?.of(roundIconCompanionField?.copy()?.get() ?: return@runInSafe) ?: return@runInSafe
         val notifications = activeNotificationEntries()?.mapNotNull { statusBarNotificationOfEntry(it) }.orEmpty()
         // 启动一个线程防止卡顿
         thread {
             (notificationIconContainer?.children?.toList() ?: notificationIconInstances.takeIf { it.isNotEmpty() })?.forEach {
                 runInSafe {
                     // 得到通知实例
-                    val nf = nfField?.copy()?.of(it)?.get<StatusBarNotification>() ?: return@thread
+                    val nf = nfField.copy().of(it).get<StatusBarNotification>() ?: return@thread
 
                     // 得到原始通知图标
                     val iconDrawable = nf.notification.smallIcon.loadDrawable(it.context)
@@ -763,14 +764,14 @@ object SystemUIHooker : YukiBaseHooker() {
                         notifications = notifications
                     ).also { pair ->
                         // 得到图标圆角
-                        val sRadius = sRadiusField?.copy()?.of(it)?.get<Float>()
+                        val sRadius = sRadiusField.copy().of(it).get<Float>() ?: return@thread
 
                         // 得到缩放大小
-                        val sNfSize = sNfSizeField?.copy()?.of(it)?.get<Int>()
+                        val sNfSize = sNfSizeField.copy().of(it).get<Int>() ?: return@thread
 
                         // 在主线程设置图标
                         it.post {
-                            val drawable = roundUtil?.invokeQuietly<Drawable>(pair.first, sRadius, sNfSize, sNfSize, it.context)
+                            val drawable = roundUtil.invokeQuietly<Drawable>(pair.first, sRadius, sNfSize, sNfSize, it.context) ?: return@post
                             (it as? ImageView?)?.setImageDrawable(drawable)
                         }
                     }
@@ -814,22 +815,22 @@ object SystemUIHooker : YukiBaseHooker() {
     /** 从当前窗口取得独立播放器，由系统取消旧图标任务并重新绑定，不缓存面板或 ViewHolder */
     private fun refreshQsMediaIcons() = runInSafe {
         val panelClass = QsMediaDetailPanelClass ?: return@runInSafe
-        val manager = WindowManagerGlobalClass.resolve().firstMethod {
+        val manager = WindowManagerGlobalClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "getInstance"
             emptyParameters()
-        }.invoke() ?: return@runInSafe
-        val roots = manager.asResolver().firstMethod {
+        }?.invoke() ?: return@runInSafe
+        val roots = manager.asResolver().optional().firstMethodOrNull {
             name = "getWindowViews"
             emptyParameters()
-        }.invoke<List<View>>() ?: return@runInSafe
+        }?.invoke<List<View>>() ?: return@runInSafe
         fun refresh(view: View) {
             if (panelClass.isInstance(view)) {
-                val adapter = view.asResolver().firstField { name = "adapter" }.get() ?: return
-                val holders = adapter.asResolver().firstField { name = "mViewHolderList" }.get<List<*>>() ?: return
+                val adapter = view.asResolver().optional().firstFieldOrNull { name = "adapter" }?.get() ?: return
+                val holders = adapter.asResolver().optional().firstFieldOrNull { name = "mViewHolderList" }?.get<List<*>>() ?: return
                 holders.filterNotNull().forEach { holder ->
-                    val resolver = holder.asResolver()
-                    val data = resolver.firstMethod { name = "getMediaData"; emptyParameters() }.invoke() ?: return@forEach
-                    resolver.firstMethod { name = "bindMediaIcon"; parameterCount = 1 }.invoke(data)
+                    val resolver = holder.asResolver().optional()
+                    val data = resolver.firstMethodOrNull { name = "getMediaData"; emptyParameters() }?.invoke() ?: return@forEach
+                    resolver.firstMethodOrNull { name = "bindMediaIcon"; parameterCount = 1 }?.invoke(data)
                 }
             } else if (view is ViewGroup) view.children.forEach { refresh(it) }
         }
@@ -1246,7 +1247,8 @@ object SystemUIHooker : YukiBaseHooker() {
         val drawable = compatAppIconDrawable(context, nf.packageName, smallIcon, sizePx, nf.notification.color) ?: return null
         val copy = nf.clone()
         val icon = Icon.createWithBitmap(drawable.toBitmap(sizePx, sizePx))
-        copy.notification.asResolver().firstField { name = "mSmallIcon" }.set(icon)
+        val smallIconField = copy.notification.asResolver().optional().firstFieldOrNull { name = "mSmallIcon" } ?: return null
+        smallIconField.set(icon)
         copy.notification.extras.putParcelable("oplus_small_icon", icon)
         return copy
     }
@@ -1256,7 +1258,7 @@ object SystemUIHooker : YukiBaseHooker() {
      */
     private fun hookSeedlingIcons(plugin: Any?, context: Context?) = runInSafe {
         val loader = plugin?.javaClass?.classLoader ?: return@runInSafe
-        val handlerClass = loader.loadClass("com.oplus.systemui.plugins.seedling.plugin.process.RequestHandler")
+        val handlerClass = "com.oplus.systemui.plugins.seedling.plugin.process.RequestHandler".toClassOrNull(loader) ?: return@runInSafe
         if (seedlingIconHandlers.add(handlerClass).not()) return@runInSafe
         handlerClass.resolve().optional(silent = true).apply {
             listOf("notificationAdded", "notificationUpdated").forEach { methodName ->
@@ -1329,12 +1331,13 @@ object SystemUIHooker : YukiBaseHooker() {
         val restoreIcons = ArrayList<() -> Unit>()
         runInSafe {
             val context = globalContext
+            val dispatcherClass = LockScreenNotificationDispatcherClass ?: return@runInSafe
             val dispatcher = DependencyExClass?.resolve()?.optional(silent = true)
                 ?.firstFieldOrNull { name = "sDependency" }?.getQuietly<Any>()
                 ?.asResolver()?.optional(silent = true)?.firstMethodOrNull {
                     name = "getDependency"
                     parameters(Class::class)
-                }?.invokeQuietly<Any>(LockScreenNotificationDispatcherClass)?.asResolver()?.optional(silent = true)
+                }?.invokeQuietly<Any>(dispatcherClass)?.asResolver()?.optional(silent = true)
                 ?: return@runInSafe
             val iconDataList = dispatcher.firstMethodOrNull { name = "getLockScreenNotificationIconData" }?.invokeQuietly<Any>()
                 ?.asResolver()?.optional(silent = true)?.firstMethodOrNull { name = "getValue" }?.invokeQuietly<List<*>>()
@@ -1757,12 +1760,13 @@ object SystemUIHooker : YukiBaseHooker() {
         if (notificationPresenter != null) return@runInSafe
         val presenterClass = (if (isNotificationPresenter) StatusBarNotificationPresenterClass else ViewConfigCoordinatorClass)
             ?: return@runInSafe
+        val controllerClass = NotificationStackScrollLayoutControllerClass ?: return@runInSafe
         val listeners = DependencyClass?.resolve()?.optional(silent = true)
             ?.firstFieldOrNull { name = "sDependency" }?.getQuietly<Any>()
             ?.asResolver()?.optional(silent = true)?.firstMethodOrNull {
                 name = "getDependencyInner"
                 parameters(Any::class)
-            }?.invoke<Any>(NotificationStackScrollLayoutControllerClass)
+            }?.invoke<Any>(controllerClass)
             ?.asResolver()?.optional(silent = true)?.firstFieldOrNull { name = "mConfigurationController" }?.get<Any>()
             ?.asResolver()?.optional(silent = true)?.firstMethodOrNull { name = "getListeners" }?.invoke<List<*>>()
         notificationPresenter = listeners?.let { synchronized(it) { it.firstOrNull { e -> presenterClass.isInstance(e) } } }
@@ -1920,18 +1924,13 @@ object SystemUIHooker : YukiBaseHooker() {
 
     /** 获取媒体会话管理器 */
     fun getMediaSessionManager(context: Context): MediaSessionManager {
-        if (mediaSessionManager == null)
-            mediaSessionManager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
-
+        if (mediaSessionManager == null) mediaSessionManager = context.getSystemService<MediaSessionManager>()
         return mediaSessionManager!!
     }
 
     /** 判断是否为媒体通知 */
-    fun isMediaNotificationAOSP(notification: Notification?): Boolean {
-        if (notification == null) return false
-
-        return notification.javaClass.resolve().firstMethod { name = "isMediaNotification" }.of(notification).invoke<Boolean>() == true
-    }
+    fun isMediaNotificationAOSP(notification: Notification?) =
+        notification?.asResolver()?.optional()?.firstMethodOrNull { name = "isMediaNotification" }?.invoke<Boolean>() == true
 
     /** 通过媒体会话和 AOSP 方法判断是否为媒体通知 */
     fun isMediaNotification(context: Context, notification: Notification, packageName: String): Boolean {
@@ -2002,14 +2001,14 @@ object SystemUIHooker : YukiBaseHooker() {
 
     private fun installNotificationFilters() {
         // 移除开发者警告通知
-        SystemPromptControllerClass.resolve().optional().firstMethodOrNull {
+        SystemPromptControllerClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "updateDeveloperMode"
         }?.hook()?.before {
             // 是否移除
             if (ConfigData.isEnableRemoveDevNotify) result = null
         }
         // 移除充电完成通知
-        OplusPowerNotificationWarningsClass.resolve().optional().firstMethodOrNull {
+        OplusPowerNotificationWarningsClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "showChargeErrorDialog"
             parameters(Int::class)
         }?.hook()?.before {
@@ -2017,7 +2016,7 @@ object SystemUIHooker : YukiBaseHooker() {
             if (firstArg().get<Int>() == 7 && ConfigData.isEnableRemoveChangeCompleteNotify) result = null
         }
         // 移除免打扰通知
-        DndAlertHelperClass.resolve().optional(silent = true).apply {
+        DndAlertHelperClass?.resolve()?.optional(silent = true)?.apply {
             firstMethodOrNull {
                 name { it.lowercase() == "sendnotificationwithendtime" }
                 parameters(Long::class)
@@ -2048,10 +2047,10 @@ object SystemUIHooker : YukiBaseHooker() {
             }
         }
         // 修复并替换 ColorOS 以及原生灰度图标色彩判断
-        NotificationUtilsClass.resolve().optional(silent = true).apply {
+        NotificationUtilsClass?.resolve()?.optional(silent = true)?.apply {
             firstMethodOrNull {
                 name = "isGrayscale"
-                parameters(ImageView::class, ContrastColorUtilClass)
+                parameters { it.size == 2 && it[0] == classOf<ImageView>() && it[1] == ContrastColorUtilClass }
             }?.hook()?.intercept { firstArg().get<ImageView>()?.let { isGrayscaleIcon(it.context, it.drawable) } ?: callOriginal() }
             firstMethodOrNull {
                 name = "isGrayscaleOplus"
@@ -2062,9 +2061,9 @@ object SystemUIHooker : YukiBaseHooker() {
 
     private fun installStatusBarBindings() {
         // 替换状态栏图标
-        IconManagerClass.resolve().optional().firstMethodOrNull {
+        IconManagerClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "getIconDescriptor"
-            parameters(NotificationEntryClass, Boolean::class)
+            parameters { it.size == 2 && it[0] == NotificationEntryClass && it[1] == classOf<Boolean>() }
         }?.hook()?.after {
             iconManager = instance
             iconBuilderContextField?.copy()
@@ -2086,7 +2085,7 @@ object SystemUIHooker : YukiBaseHooker() {
                 }
         }
         // 得到状态栏图标实例
-        StatusBarIconViewClass.resolve().optional().firstMethodOrNull {
+        StatusBarIconViewClass?.resolve()?.optional()?.firstMethodOrNull {
             name = "setNotification"
             parameters(StatusBarNotification::class)
         }?.hook()?.after {
@@ -2098,7 +2097,7 @@ object SystemUIHooker : YukiBaseHooker() {
     private fun installHostReferences() {
         // 注入通知控制器实例
         if (isNotificationPresenter)
-            StatusBarNotificationPresenterClass.resolve().optional().constructor {}.hookAll().after { notificationPresenter = instance }
+            StatusBarNotificationPresenterClass?.resolve()?.optional()?.constructor {}?.hookAll()?.after { notificationPresenter = instance }
         else
             ViewConfigCoordinatorClass?.resolve()?.optional()?.constructor {}?.hookAll()?.after { notificationPresenter = instance }
     }
@@ -2126,7 +2125,7 @@ object SystemUIHooker : YukiBaseHooker() {
                 }?.hook()?.before { modifyNotifyPanelAlpha(instance(), lastArg().get<Drawable>()) }
             }
         // 替换通知面板背景 - 避免折叠展开通知二次修改通知面板背景
-        ExpandableNotificationRowClass.resolve().optional().apply {
+        ExpandableNotificationRowClass?.resolve()?.optional()?.apply {
             firstMethodOrNull {
                 name = "updateBackgroundForGroupState"
                 emptyParameters()
@@ -2180,7 +2179,7 @@ object SystemUIHooker : YukiBaseHooker() {
 
     private fun installNotificationSources() {
         // 跟随通知实体保存原始通知，避免媒体后台加载时访问只允许主线程读取的通知集合
-        NotificationEntryClass.resolve().optional(silent = true).firstMethodOrNull {
+        NotificationEntryClass?.resolve()?.optional(silent = true)?.firstMethodOrNull {
             name = "setSbn"
             parameters(StatusBarNotification::class)
         }?.hook()?.after {
@@ -2208,14 +2207,14 @@ object SystemUIHooker : YukiBaseHooker() {
                 // 挂起标记必须原样返回，只有图标加载与系统缓存更新完成后才替换结果
                 if (ConfigData.isEnableMediaNotifyIcon.not() || result !is Drawable) return@after
                 val holder = firstArg().get() ?: return@after
-                val resolver = holder.asResolver()
-                val data = resolver.firstMethod { name = "getMediaData"; emptyParameters() }.invoke()
+                val resolver = holder.asResolver().optional()
+                val data = resolver.firstMethodOrNull { name = "getMediaData"; emptyParameters() }?.invoke()
                     ?.asResolver()?.optional(silent = true) ?: return@after
                 val packageName = arg(1).get<String>()
                     ?: data.firstMethodOrNull { name = "getPackageName" }?.invoke<String>() ?: return@after
                 val key = data.firstMethodOrNull { name = "getNotificationKey" }?.invoke<String>()
                 val userId = data.firstMethodOrNull { name = "getUserId" }?.invoke<Int>()
-                val context = resolver.firstField { name = "itemView"; superclass() }.get<View>()?.context ?: return@after
+                val context = resolver.firstFieldOrNull { name = "itemView"; superclass() }?.get<View>()?.context ?: return@after
                 val nf = notificationOfAppIcon(packageName, key, userId)
                 val smallIcon = (nf?.notification?.smallIcon
                     ?: data.firstMethodOrNull { name = "getAppIcon" }?.invoke<Icon>())?.loadDrawable(context)
@@ -2341,7 +2340,7 @@ object SystemUIHooker : YukiBaseHooker() {
             parameterCount = 1
         }?.hook()?.intercept()
         // 动态处理通知展开
-        ExpandableNotificationRowClass.resolve().optional().apply {
+        ExpandableNotificationRowClass?.resolve()?.optional()?.apply {
             firstMethodOrNull {
                 name = "onExpansionChanged"
                 parameterCount = 2
@@ -2383,14 +2382,14 @@ object SystemUIHooker : YukiBaseHooker() {
             firstMethodOrNull {
                 name = "updateIconColor"
                 emptyParameters()
-            }?.hook()?.apply {
+            }?.hook {
                 before { if (moduleStyledIcons[headerIconOf(instance)] == true && isHeaderBadgeComposite(instance).not()) result = false }
                 after { headerIconOf(instance)?.let { styleHeaderIcon(instance) } }
             }
             firstMethodOrNull {
                 name = "updateIconRoundness"
                 parameterCount = 1
-            }?.hook()?.apply {
+            }?.hook {
                 before {
                     if (moduleStyledIcons[headerIconOf(instance)] == true && isHeaderBadgeComposite(instance).not()) {
                         if (isUpperOfColorOS17)
@@ -2419,7 +2418,7 @@ object SystemUIHooker : YukiBaseHooker() {
         }
         if (OplusNotificationGroupTemplateWrapperClass != null) {
             // 16 的子通知内容更新不会重新加载折叠组图标，在绑定结束后同步所属组
-            NotificationHeaderViewWrapperClass.resolve().optional(silent = true).firstMethodOrNull {
+            NotificationHeaderViewWrapperClass?.resolve()?.optional(silent = true)?.firstMethodOrNull {
                 name = "onContentUpdated"
                 parameterCount = 1
             }?.hook()?.after {
@@ -2472,7 +2471,7 @@ object SystemUIHooker : YukiBaseHooker() {
 
     private fun installLegacyStatusBarBindings() {
         // 注入状态栏通知图标容器实例
-        OplusNotificationIconAreaControllerClass.resolve().optional().apply {
+        OplusNotificationIconAreaControllerClass?.resolve()?.optional()?.apply {
             var way = 0
             (firstMethodOrNull {
                 name = "updateIconsForLayout"
@@ -2489,8 +2488,8 @@ object SystemUIHooker : YukiBaseHooker() {
                     name = "updateIconsForLayout"
                 }?.apply { way = 2 })?.hook()?.after {
                 when (way) {
-                    2 -> notificationIconContainer = OplusNotificationIconAreaControllerClass.resolve().optional()
-                        .firstMethodOrNull { name = "getNotificationIcons" }
+                    2 -> notificationIconContainer = OplusNotificationIconAreaControllerClass?.resolve()?.optional()
+                        ?.firstMethodOrNull { name = "getNotificationIcons" }
                         ?.of(instance)?.invoke<ViewGroup>()
                     1 -> {
                         notificationIconInstances.clear()
@@ -2503,7 +2502,7 @@ object SystemUIHooker : YukiBaseHooker() {
         }
         // 注入状态栏通知图标容器实例
         (LegacyNotificationIconAreaControllerImpl ?: NotificationIconAreaControllerClass)
-            .resolve().optional().apply {
+            ?.resolve()?.optional()?.apply {
                 firstMethodOrNull {
                     name = "updateIconsForLayout"
                     parameterCount = 8
@@ -2515,7 +2514,7 @@ object SystemUIHooker : YukiBaseHooker() {
 
     private fun installLegacyNotificationBindings() {
         // 替换通知图标和样式
-        NotificationHeaderViewWrapperClass.resolve().optional().apply {
+        NotificationHeaderViewWrapperClass?.resolve()?.optional()?.apply {
             method {
                 name { it == "updateExpandability" || it == "setExpanded" }
             }.hookAll().before {

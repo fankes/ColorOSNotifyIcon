@@ -51,12 +51,11 @@ import com.fankes.coloros.notify.utils.factory.safeOfFalse
 import com.fankes.coloros.notify.utils.factory.safeOfNull
 import com.fankes.coloros.notify.utils.factory.systemAccentColor
 import com.fankes.coloros.notify.utils.tool.NotificationIconTool.NOTIFY_ICON_PADDING_RATIO_MD3
-import com.fankes.coloros.notify.utils.tool.NotificationIconTool.resolveCustomIcon
 import com.highcapable.betterandroid.system.extension.utils.AndroidVersion
 import com.highcapable.betterandroid.ui.extension.component.base.getDrawableCompat
 import com.highcapable.betterandroid.ui.extension.component.base.toPx
 import com.highcapable.kavaref.KavaRef.Companion.resolve
-import com.highcapable.kavaref.extension.toClass
+import com.highcapable.kavaref.extension.toClassOrNull
 
 /**
  * 通知图标的规则选择、灰度检测与共用绘制
@@ -80,24 +79,21 @@ object NotificationIconTool {
      * 判断是否为灰度图标，默认使用模块算法，可切换到系统方案
      * @param context 实例
      * @param drawable 要判断的图标
-     * @param contrastColorUtilClass 宿主的系统灰度检测类
+     * @param contrastColorUtilClass 宿主的系统灰度检测类，不存在时返回 null
      * @return [Boolean]
      */
-    fun <T : Any> isGrayscaleIcon(context: Context, drawable: Drawable, contrastColorUtilClass: () -> Class<T>) =
+    fun <T : Any> isGrayscaleIcon(context: Context, drawable: Drawable, contrastColorUtilClass: () -> Class<T>?) =
         if (ConfigData.isUseSystemIconInversion) safeOfFalse {
-            contrastColorUtilClass().resolve()
-                .optional(silent = true)
-                .let {
-                    it.firstMethodOrNull {
-                        name = "isGrayscaleIcon"
-                        parameters(Drawable::class)
-                    }?.of(
-                        it.firstMethodOrNull {
-                            name = "getInstance"
-                            parameters(Context::class)
-                        }?.invoke<T>(context)
-                    )?.invokeQuietly<Boolean>(drawable) == true
-                }
+            val scope = contrastColorUtilClass()?.resolve()?.optional(silent = true) ?: return@safeOfFalse false
+            val method = scope.firstMethodOrNull {
+                name = "isGrayscaleIcon"
+                parameters(Drawable::class)
+            } ?: return@safeOfFalse false
+            val instance = scope.firstMethodOrNull {
+                name = "getInstance"
+                parameters(Context::class)
+            }?.invoke<T>(context) ?: return@safeOfFalse false
+            method.of(instance).invokeQuietly<Boolean>(drawable) == true
         } else ContrastBitmapTool.isGrayscale(drawable)
 
     /**
@@ -110,13 +106,19 @@ object NotificationIconTool {
      */
     fun resolveCustomIcon(context: Context, isGrayscaleIcon: Boolean, packageName: String, moduleResources: () -> Resources): Triple<Drawable?, Int, Boolean> {
         var customPair: Triple<Drawable?, Int, Boolean>? = null
-        val statSysAdbIcon = runCatching {
-            val resId = $$"com.android.internal.R$drawable".toClass()
-                .resolve()
-                .firstField { name = "stat_sys_adb" }
-                .get<Int>() ?: error("Resource not found")
-            context.resources.getDrawableCompat(resId)
-        }.getOrNull() ?: moduleResources().getDrawableCompat(R.drawable.ic_unsupported)
+        val statSysAdbIcon = $$"com.android.internal.R$drawable".toClassOrNull()
+            ?.resolve()
+            ?.optional(silent = true)
+            ?.firstFieldOrNull { name = "stat_sys_adb" }
+            ?.getQuietly<Int>()
+            ?.takeIf { it != 0 }
+            ?.let {
+                try {
+                    context.resources.getDrawableCompat(it)
+                } catch (_: Resources.NotFoundException) {
+                    null
+                }
+            } ?: moduleResources().getDrawableCompat(R.drawable.ic_unsupported)
         when {
             // 替换系统图标为 Android 默认
             (packageName == PackageName.SYSTEM_FRAMEWORK || packageName == PackageName.SYSTEMUI) && isGrayscaleIcon.not() ->
@@ -226,7 +228,7 @@ object NotificationIconTool {
      * @param packageName 应用包名
      * @param sizePx 输出边长
      * @param moduleResources 模块资源
-     * @param contrastColorUtilClass 宿主的系统灰度检测类
+     * @param contrastColorUtilClass 宿主的系统灰度检测类，不存在时返回 null
      * @return 适配后的位图，无法适配时返回 null
      */
     fun <T : Any> renderMcsIcon(
@@ -234,7 +236,7 @@ object NotificationIconTool {
         packageName: String,
         @Px sizePx: Int,
         moduleResources: () -> Resources,
-        contrastColorUtilClass: () -> Class<T>
+        contrastColorUtilClass: () -> Class<T>?
     ): Bitmap? = safeOfNull {
         val source = context.packageManager.getApplicationIcon(packageName)
         val isGrayscale = isGrayscaleIcon(context, source, contrastColorUtilClass)
