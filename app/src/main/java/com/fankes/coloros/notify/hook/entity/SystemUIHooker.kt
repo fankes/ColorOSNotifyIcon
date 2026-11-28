@@ -575,7 +575,8 @@ object SystemUIHooker : YukiBaseHooker() {
     private val seedlingIconHandlers = HashSet<Class<*>>()
 
     /** SystemUI 进程内用于恢复和更新 ANIP 快照的协程作用域 */
-    private val iconRuleScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val iconRuleScopeDelegate = lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+    private val iconRuleScope by iconRuleScopeDelegate
 
     /** 当前运行时是否提供模块共享文件，不提供时回退为 SystemUI 自行获取资源 */
     private val isSharedCacheAvailable get() = YukiHook.Status.runtime == YukiHookRuntime.LIBXPOSED
@@ -1777,8 +1778,8 @@ object SystemUIHooker : YukiBaseHooker() {
     fun release() {
         wallpaperColorsListener?.let { (manager, listener) -> manager.removeOnColorsChangedListener(listener) }
         wallpaperColorsListener = null
-        val job = iconRuleScope.coroutineContext.job
-        job.invokeOnCompletion {
+        val job = if (iconRuleScopeDelegate.isInitialized()) iconRuleScope.coroutineContext.job else null
+        fun cleanup() {
             legacyIconRuleUpdateJob = null
             IconRuleManagerTool.release()
             iconRuleUpdateFallbackJob = null
@@ -1794,14 +1795,17 @@ object SystemUIHooker : YukiBaseHooker() {
             globalContext = null
             isWallpaperColorListenerSetUp = false
             // 完成回调可能运行在调度线程上，另起普通线程关闭，避免阻塞主线程或等待自己退出
-            thread(name = "ColorOSNotifyIcon-dispose") {
+            if (job != null) thread(name = "ColorOSNotifyIcon-dispose") {
                 // 只能关闭当前模块加载的协程副本，不能关闭宿主共用的运行时
                 @OptIn(DelicateCoroutinesApi::class)
                 if (classOf<Dispatchers>().classLoader === classOf<SystemUIHooker>().classLoader) Dispatchers.shutdown()
                 else YLog.warn("Skipping coroutine shutdown: the runtime is shared with the host")
             }
         }
-        job.cancel()
+        if (job == null) cleanup() else {
+            job.invokeOnCompletion { cleanup() }
+            job.cancel()
+        }
     }
 
     /**
